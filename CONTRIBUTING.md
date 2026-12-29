@@ -20,4 +20,10 @@ Review the lockfile diff for unrelated upgrades.
 
 Keep pull requests focused. Describe observable changes and include a regression
 test for each fix. Use synthetic examples to keep private documents out of fixtures.
-CI runs the checks above on Linux with Python 3.11 through 3.14.
+CI is configured for Linux and Windows with Python 3.11 through 3.14.
+After building, CI runs `uv run --locked python -I scripts/check_wheel.py`.
+This installs the wheel and dependencies into a new temporary environment.
+Run it locally only when installation is permitted.
+
+See the [starter tasks](docs/good-first-issues.md) for scoped contributions
+and [security policy](SECURITY.md) for private reporting guidance.

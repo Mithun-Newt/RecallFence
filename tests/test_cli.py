@@ -1,6 +1,7 @@
 from importlib.metadata import version
 
 import pytest
+from rich.text import Text
 from typer.testing import CliRunner
 
 from recallfence.cli import app
@@ -9,11 +10,14 @@ runner = CliRunner()
 
 
 @pytest.mark.parametrize("args", [[], ["--help"]])
-def test_help(args: list[str]) -> None:
-    result = runner.invoke(app, args, color=False)
+@pytest.mark.parametrize("color", [False, True])
+def test_help(args: list[str], color: bool) -> None:
+    result = runner.invoke(app, args, color=color)
     assert result.exit_code == 0
-    assert "--version" in result.output
-    assert "--help" in result.output
+    # Rich may insert styling between the two dashes even with color=False in CI.
+    plain = Text.from_ansi(result.stdout).plain
+    assert "--version" in plain
+    assert "--help" in plain
 
 
 def test_version() -> None:

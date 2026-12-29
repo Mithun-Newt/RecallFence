@@ -1,27 +1,76 @@
 # RecallFence
 
-RecallFence is a Python CLI for detecting retrieval regressions in
-retrieval-augmented generation (RAG) applications. The planned comparison
-will check whether baseline and candidate results cover the same evidence
-spans in source documents, even when chunk boundaries change.
+Catch RAG retrieval regressions in pull requests by checking which source
+passages disappeared from the top K results. RecallFence compares ranked
+JSONL exports using document IDs, revisions and character offsets. It runs
+locally without a model, API key or vector database.
 
-**Phase 1** provides help and version information only. The included GitHub
-Actions workflow checks this project. Retrieval evaluation is still planned.
+## Try a critical regression
 
-## Run from a checkout
-
-With uv and Python 3.11 or newer, run from the repository root in PowerShell.
+From a checkout with Python 3.11+ and uv, run the bundled synthetic example.
 
 ```powershell
 uv sync --locked
-uv run --locked recallfence --help
-uv run --locked recallfence --version
+uv run --locked recallfence demo
 ```
 
-The version command prints `RecallFence 0.1.0`. Running without arguments
-shows help.
+**Exit 1 is intentional.** The candidate retrieves more evidence overall,
+but loses ten required characters of the critical rollback instructions.
+The demo runs offline after setup.
 
-See [architecture](docs/architecture.md) for dependency choices and
-[contributing](CONTRIBUTING.md) for verification commands.
+| Synthetic demo at K=5 | Baseline | Candidate |
+| --- | ---: | ---: |
+| Evidence recall | 50% | 87.5% |
+| Evidence MRR | 0.50 | 0.75 |
+| Fully satisfied queries | 2 of 4 | 3 of 4 |
 
-Licensed under [Apache-2.0](LICENSE).
+```text
+RecallFence | Synthetic demo | K=5 | FAIL
+Queries: 4 | Regressions: 1 | Critical failures: 1
+…
+Failed checks: max_critical_regressions
+```
+
+These measurements describe four synthetic queries. The wider chunk for
+`boundaries` retains all required evidence. The `rollback` query loses
+`manual@v1 [20,30)`. The two other queries recover their evidence.
+
+## Run a passing comparison
+
+The [quick start](docs/quick-start.md) walks through installation and the
+[standard-library lexical retriever](examples/lexical/retrieve.py). From
+the repository root in PowerShell, run the following after setup.
+
+```powershell
+uv run --locked python examples/lexical/retrieve.py | Set-Content -Encoding ascii candidate.jsonl
+uv run --locked recallfence compare --golden examples/lexical/golden.jsonl --baseline examples/lexical/baseline.jsonl --candidate candidate.jsonl --policy examples/lexical/policy.yaml
+```
+
+Both synthetic queries pass. The exporter escapes Unicode for ASCII-safe
+JSON. For other exporters, preserve UTF-8 without a byte order mark.
+Add `--format json --output report.json` for automation or
+`--format markdown` for a GitHub job summary.
+
+## Integrate
+
+1. Annotate required spans in a [golden dataset](docs/data-contract.md).
+2. Export ranked results for the same query IDs and source revisions.
+3. Choose [regression limits](docs/policy.md). Defaults permit recall and
+   MRR drops of 0.02 and 0.03 respectively and zero critical failures.
+4. Follow the [GitHub Actions guide](docs/integration.md) to keep the
+   evaluator and reference inputs on a trusted base revision.
+
+## Limits and trust
+
+RecallFence checks declared intervals and revisions. It cannot verify
+source contents, authenticate candidate exports or judge answer quality.
+Every marked span is required. Comparisons and reports are held in memory.
+Identifiers remain visible in reports. Read [SECURITY.md](SECURITY.md)
+before processing untrusted records.
+
+[CLI and exit codes](docs/cli.md) · [Metric definitions](docs/metrics.md) ·
+[Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) ·
+[Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE)
+
+Version 0.1.0 is in release preparation. Installation instructions use
+the checkout or a local wheel.

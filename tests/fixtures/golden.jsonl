@@ -1,0 +1,6 @@
+{"kind":"golden","schema_version":"1","dataset_id":"demo","dataset_version":"v1","source_revisions":{"guide":"r1"}}
+{"query_id":"success","query":"Find 🌍é中","expected":[{"document_id":"guide","revision":"r1","start":1,"end":4}]}
+{"query_id":"missing","query":"Find 🌍é中","expected":[{"document_id":"guide","revision":"r1","start":1,"end":4}]}
+{"query_id":"overlap","query":"Find 🌍é中","expected":[{"document_id":"guide","revision":"r1","start":1,"end":4}]}
+{"query_id":"changed","query":"Find 🌍é中","expected":[{"document_id":"guide","revision":"r1","start":1,"end":4}]}
+{"query_id":"empty","query":"Find 🌍é中","expected":[{"document_id":"guide","revision":"r1","start":1,"end":4}]}

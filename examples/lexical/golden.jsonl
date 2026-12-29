@@ -1,0 +1,3 @@
+{"schema_version":"1","dataset_id":"lexical","dataset_version":"1","source_revisions":{"ops":"r1","access":"r1"},"kind":"golden"}
+{"query_id":"restore","query":"rollback build","critical":true,"expected":[{"document_id":"ops","revision":"r1","start":20,"end":57}]}
+{"query_id":"reset","query":"reset password","critical":false,"expected":[{"document_id":"access","revision":"r1","start":13,"end":54}]}

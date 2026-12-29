@@ -1,0 +1,6 @@
+{"kind":"candidate","schema_version":"1","dataset_id":"demo","dataset_version":"v1","source_revisions":{"guide":"r1"}}
+{"query_id":"success","results":[{"rank":1,"document_id":"guide","revision":"r2","start":1,"end":4}]}
+{"query_id":"missing","results":[{"rank":1,"document_id":"guide","revision":"r1","start":5,"end":7}]}
+{"query_id":"overlap","results":[{"rank":1,"document_id":"guide","revision":"r1","start":0,"end":3},{"rank":2,"document_id":"guide","revision":"r1","start":2,"end":5}]}
+{"query_id":"changed","results":[{"rank":1,"document_id":"guide","revision":"r1","start":0,"end":5}]}
+{"query_id":"empty","results":[]}

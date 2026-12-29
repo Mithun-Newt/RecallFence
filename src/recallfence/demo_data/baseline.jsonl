@@ -1,0 +1,5 @@
+{"kind":"baseline","schema_version":"1","dataset_id":"synthetic-release","dataset_version":"v1","source_revisions":{"manual":"v1"}}
+{"query_id":"rollback","results":[{"rank":1,"document_id":"manual","revision":"v1","start":10,"end":30}]}
+{"query_id":"boundaries","results":[{"rank":1,"document_id":"manual","revision":"v1","start":110,"end":130}]}
+{"query_id":"setup","results":[]}
+{"query_id":"upgrade","results":[]}
