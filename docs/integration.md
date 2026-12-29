@@ -20,11 +20,14 @@ the target branch.
    of an audited, pinned RecallFence build in a dedicated environment.
    Adjust the executable path and replace the example exporter with your
    own. Do not install evaluator code or dependencies from the PR.
-4. Run a no-change PR and check for exit 0. In a second synthetic PR, make
-   the exporter omit the rollback hit while retaining the query row with
-   an empty results array. Expect a Markdown summary, a critical failure
-   and exit 1. Review workflow changes separately before requiring the
-   evaluate job for merges.
+4. Test three synthetic PRs. An unchanged export should pass. Returning
+   an empty results array for `restore` should produce a critical failure
+   and evaluator exit 1. An exporter that exits nonzero should fail the
+   final check even when evaluation is skipped.
+5. Require the **RecallFence required** check for merges. Select its exact
+   name from a completed PR run, including any reusable workflow prefix.
+   Requiring `evaluate` alone can allow a skipped evaluation to satisfy
+   the check when generation fails.
 
 ## What runs where
 
@@ -40,13 +43,18 @@ It installs the base evaluator from the locked project and reads the base
 golden, baseline and policy files. The artifact downloads outside the
 checkout. The example accepts a regular candidate file up to 10 MiB after
 download. This check does not bound archive extraction or evaluator memory.
-Keep summaries small enough for the destination. Rerun both jobs together
+Keep summaries small enough for the destination. Rerun the whole workflow
 because artifact names include the run attempt.
 
 The evaluator writes Markdown directly to `GITHUB_STEP_SUMMARY`. The shell
 captures the comparison status on failure and exits with that status.
 There is no pipeline that can mask a failed gate. GitHub marks nonzero
 exits as failed. See [exit codes](cli.md) for diagnostics.
+
+The final `gate` job uses `always()` and depends directly on both jobs.
+It passes only when both results are `success`. Failed, skipped, cancelled
+or missing results fail the gate. It needs no checkout, artifacts or token
+permissions.
 
 ## Trust boundaries
 

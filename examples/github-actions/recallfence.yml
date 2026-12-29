@@ -58,3 +58,20 @@ jobs:
             --candidate "$input" --k 5 --format markdown \
             >> "$GITHUB_STEP_SUMMARY" || status=$?
           exit "$status"
+
+  gate:
+    name: RecallFence required
+    needs: [generate, evaluate]
+    if: ${{ always() }}
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require successful generation and evaluation
+        shell: bash
+        env:
+          GENERATE: ${{ needs.generate.result }}
+          EVALUATE: ${{ needs.evaluate.result }}
+        run: |
+          echo "generate=$GENERATE evaluate=$EVALUATE"
+          [[ "$GENERATE" == success && "$EVALUATE" == success ]]

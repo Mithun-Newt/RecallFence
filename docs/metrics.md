@@ -59,8 +59,12 @@ and aggregate deltas are means of query deltas. Satisfaction uses exact
 integer lengths even if displayed recall rounds to 1. A regression is a query
 with any lost evidence or a decrease in reciprocal rank. This includes
 replacement of one passage by another at equal recall. Recovered intervals
-are retained independently. The optional critical flag is informational.
-There are no pass/fail thresholds.
+are retained independently. The `critical` flag does not change scores.
+
+After scoring, the CLI applies the [regression policy](policy.md). It fails
+if the mean recall drop, MRR drop or critical failure count exceeds its
+limit. A critical failure occurs when a critical query was fully satisfied
+at K in the baseline but is no longer fully satisfied at K in the candidate.
 
 ## Worked examples
 

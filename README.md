@@ -37,8 +37,8 @@ These measurements describe four synthetic queries. The wider chunk for
 
 ## Run a passing comparison
 
-The [quick start](docs/quick-start.md) walks through installation and the
-[standard-library lexical retriever](examples/lexical/retrieve.py). From
+The [quick start](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/quick-start.md) walks through installation and the
+[standard-library lexical retriever](https://github.com/Mithun-Newt/RecallFence/blob/main/examples/lexical/retrieve.py). From
 the repository root in PowerShell, run the following after setup.
 
 ```powershell
@@ -53,11 +53,11 @@ Add `--format json --output report.json` for automation or
 
 ## Integrate
 
-1. Annotate required spans in a [golden dataset](docs/data-contract.md).
+1. Annotate required spans in a [golden dataset](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/data-contract.md).
 2. Export ranked results for the same query IDs and source revisions.
-3. Choose [regression limits](docs/policy.md). Defaults permit recall and
+3. Choose [regression limits](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/policy.md). Defaults permit recall and
    MRR drops of 0.02 and 0.03 respectively and zero critical failures.
-4. Follow the [GitHub Actions guide](docs/integration.md) to keep the
+4. Follow the [GitHub Actions guide](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/integration.md) to keep the
    evaluator and reference inputs on a trusted base revision.
 
 ## Limits and trust
@@ -65,12 +65,12 @@ Add `--format json --output report.json` for automation or
 RecallFence checks declared intervals and revisions. It cannot verify
 source contents, authenticate candidate exports or judge answer quality.
 Every marked span is required. Comparisons and reports are held in memory.
-Identifiers remain visible in reports. Read [SECURITY.md](SECURITY.md)
+Identifiers remain visible in reports. Read [SECURITY.md](https://github.com/Mithun-Newt/RecallFence/blob/main/SECURITY.md)
 before processing untrusted records.
 
-[CLI and exit codes](docs/cli.md) · [Metric definitions](docs/metrics.md) ·
-[Architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) ·
-[Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE)
+[CLI and exit codes](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/cli.md) · [Metric definitions](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/metrics.md) ·
+[Architecture](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/architecture.md) · [Contributing](https://github.com/Mithun-Newt/RecallFence/blob/main/CONTRIBUTING.md) ·
+[Changelog](https://github.com/Mithun-Newt/RecallFence/blob/main/CHANGELOG.md) · [Apache-2.0](https://github.com/Mithun-Newt/RecallFence/blob/main/LICENSE)
 
 Version 0.1.0 is in release preparation. Installation instructions use
 the checkout or a local wheel.
