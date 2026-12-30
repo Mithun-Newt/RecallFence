@@ -1,0 +1,4 @@
+version: 1
+max_recall_drop: 0.02
+max_mrr_drop: 0.03
+max_critical_regressions: 0

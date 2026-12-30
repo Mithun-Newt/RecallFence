@@ -5,12 +5,17 @@ build-backend = "hatchling.build"
 [project]
 name = "recallfence"
 version = "0.1.0"
-description = "Command-line foundation for evidence-based RAG retrieval regression checks"
+description = "Detect RAG retrieval regressions by comparing source evidence coverage in ranked results"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = ["typer>=0.16,<1", "rich>=13.9,<16", "pydantic>=2.10,<3"]
+
+[project.urls]
+Repository = "https://github.com/Mithun-Newt/RecallFence"
+Issues = "https://github.com/Mithun-Newt/RecallFence/issues"
+Changelog = "https://github.com/Mithun-Newt/RecallFence/blob/main/CHANGELOG.md"
 
 [project.scripts]
 recallfence = "recallfence.cli:app"
@@ -21,6 +26,14 @@ dev = ["pytest>=8.3,<10", "hypothesis>=6.120,<7", "ruff>=0.11,<1", "mypy>=1.15,<
 [tool.hatch.build.targets.wheel]
 packages = ["src/recallfence"]
 
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src/recallfence", "/tests", "/examples", "/scripts", "/docs",
+    "/README.md", "/LICENSE", "/CHANGELOG.md", "/CONTRIBUTING.md",
+    "/SECURITY.md", "/pyproject.toml", "/uv.lock",
+]
+exclude = ["/docs/launch", "/docs/release/checklist.md"]
+
 [tool.ruff]
 line-length = 100
 
@@ -30,7 +43,7 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "examples/lexical", "scripts"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

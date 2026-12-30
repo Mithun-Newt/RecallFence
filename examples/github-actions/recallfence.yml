@@ -1,0 +1,77 @@
+name: Retrieval check
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Generate untrusted retrieval records
+        run: python3 -I examples/lexical/retrieve.py > "$RUNNER_TEMP/candidate.jsonl"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate.jsonl
+          if-no-files-found: error
+          retention-days: 1
+
+  evaluate:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          version: "0.11.6"
+          python-version: "3.13"
+          enable-cache: false
+      - name: Prepare evaluator from the base revision
+        run: uv sync --locked --no-dev
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/incoming
+      - name: Compare and summarize
+        shell: bash
+        run: |
+          input="$RUNNER_TEMP/incoming/candidate.jsonl"
+          test -f "$input" && test ! -L "$input" && test "$(stat -c %s "$input")" -le 10485760 || exit 2
+          status=0
+          .venv/bin/recallfence compare \
+            --golden examples/lexical/golden.jsonl \
+            --baseline examples/lexical/baseline.jsonl \
+            --policy examples/lexical/policy.yaml \
+            --candidate "$input" --k 5 --format markdown \
+            >> "$GITHUB_STEP_SUMMARY" || status=$?
+          exit "$status"
+
+  gate:
+    name: RecallFence required
+    needs: [generate, evaluate]
+    if: ${{ always() }}
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require successful generation and evaluation
+        shell: bash
+        env:
+          GENERATE: ${{ needs.generate.result }}
+          EVALUATE: ${{ needs.evaluate.result }}
+        run: |
+          echo "generate=$GENERATE evaluate=$EVALUATE"
+          [[ "$GENERATE" == success && "$EVALUATE" == success ]]

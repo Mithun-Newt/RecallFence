@@ -9,3 +9,6 @@ dist/
 build/
 *.egg-info/
 .uv-cache/
+/candidate.jsonl
+/report.json
+/report.md
