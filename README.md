@@ -5,13 +5,15 @@ passages disappeared from the top K results. RecallFence compares ranked
 JSONL exports using document IDs, revisions and character offsets. It runs
 locally without a model, API key or vector database.
 
-## Try a critical regression
+[PyPI](https://pypi.org/project/recallfence/) · [GitHub release v0.1.0](https://github.com/Mithun-Newt/RecallFence/releases/tag/v0.1.0)
 
-From a checkout with Python 3.11+ and uv, run the bundled synthetic example.
+## Install and run the demo
 
-```powershell
-uv sync --locked
-uv run --locked recallfence demo
+Use Python 3.11 or newer. The demo includes its own synthetic data.
+
+```sh
+pip install recallfence
+recallfence demo
 ```
 
 **Exit 1 is intentional.** The candidate retrieves more evidence overall,
@@ -35,11 +37,18 @@ These measurements describe four synthetic queries. The wider chunk for
 `boundaries` retains all required evidence. The `rollback` query loses
 `manual@v1 [20,30)`. The two other queries recover their evidence.
 
-## Run a passing comparison
+## Run a passing comparison from source
 
 The [quick start](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/quick-start.md) walks through installation and the
 [standard-library lexical retriever](https://github.com/Mithun-Newt/RecallFence/blob/main/examples/lexical/retrieve.py). From
-the repository root in PowerShell, run the following after setup.
+the repository root in PowerShell, use uv to set up the development environment.
+
+```powershell
+uv sync --locked
+```
+
+To repeat the demo from source, run `uv run --locked recallfence demo`.
+For a passing check, generate and compare the lexical results.
 
 ```powershell
 uv run --locked python examples/lexical/retrieve.py | Set-Content -Encoding ascii candidate.jsonl
@@ -71,6 +80,3 @@ before processing untrusted records.
 [CLI and exit codes](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/cli.md) · [Metric definitions](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/metrics.md) ·
 [Architecture](https://github.com/Mithun-Newt/RecallFence/blob/main/docs/architecture.md) · [Contributing](https://github.com/Mithun-Newt/RecallFence/blob/main/CONTRIBUTING.md) ·
 [Changelog](https://github.com/Mithun-Newt/RecallFence/blob/main/CHANGELOG.md) · [Apache-2.0](https://github.com/Mithun-Newt/RecallFence/blob/main/LICENSE)
-
-Version 0.1.0 is in release preparation. Installation instructions use
-the checkout or a local wheel.

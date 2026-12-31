@@ -1,27 +1,34 @@
 # Your first retrieval check
 
-Use Python 3.11 or newer from the root of a RecallFence checkout.
-For development, run `uv sync --locked`. To try a reviewed wheel instead,
-run `python -m pip install dist/recallfence-0.1.0-py3-none-any.whl`
-inside an activated virtual environment and omit `uv run --locked` below.
-Dependency installation may require network access.
+## 1. Install and run the demo
 
-## 1. See a failing gate
+Use Python 3.11 or newer in an activated virtual environment. Install from
+[PyPI](https://pypi.org/project/recallfence/) and run the bundled demo without
+cloning the repository.
 
-```powershell
-uv run --locked recallfence --version
-uv run --locked recallfence demo
-$LASTEXITCODE
+```sh
+pip install recallfence
+recallfence demo
 ```
 
-Expect version 0.1.0 and exit 1 from the demo. At K=5 the synthetic
+**Expect FAIL and exit 1.** In PowerShell, check `$LASTEXITCODE` immediately
+after the demo. At K=5 the synthetic
 candidate recovers setup and upgrade instructions, but loses half the
 rollback evidence. A critical failure overrides the aggregate improvement.
 
+Check your installed version with `recallfence --version`. See the
+[v0.1.0 release](https://github.com/Mithun-Newt/RecallFence/releases/tag/v0.1.0)
+for the corresponding source code.
+
 ## 2. Generate candidate records
 
+The remaining steps use the repository's lexical example. Open PowerShell
+at the checkout root. For development, run `uv sync --locked`, then
+`uv run --locked recallfence --version` and `uv run --locked recallfence demo`.
+If you already installed with pip, omit `uv run --locked` below. The same
+applies if you installed a reviewed wheel with `python -m pip install <wheel-path>`.
+
 Use a new output filename to avoid overwriting existing data.
-From the repository root in PowerShell, run
 
 ```powershell
 uv run --locked python -I -S examples/lexical/retrieve.py | Set-Content -Encoding ascii candidate.jsonl
