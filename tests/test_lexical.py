@@ -1,7 +1,9 @@
+import importlib.util
 import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Protocol, cast
 
 from typer.testing import CliRunner
 
@@ -41,3 +43,37 @@ def test_lexical_export_and_gate(tmp_path: Path) -> None:
     assert result.exit_code == 0 and not result.stderr
     assert "K=5 | PASS" in result.stdout
     assert "| Recall | 1.0000 | 1.0000 | +0.0000 |" in result.stdout
+
+
+class _LexicalExample(Protocol):
+    DOCUMENTS: dict[str, tuple[str, str]]
+
+    def retrieve(self, query: str) -> list[dict[str, str | int]]: ...
+
+
+def test_lexical_tie_breaking_is_deterministic() -> None:
+    example = Path(__file__).resolve().parents[1] / "examples" / "lexical" / "retrieve.py"
+    spec = importlib.util.spec_from_file_location("lexical_retrieve", example)
+    assert spec is not None and spec.loader is not None
+    loaded = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(loaded)
+    module = cast(_LexicalExample, loaded)
+
+    # Equal scores everywhere: each line matches "restore" and "build" once,
+    # and "alpha" has two matching lines at different offsets. Insertion
+    # order is deliberately not the expected ranked order.
+    module.DOCUMENTS = {
+        "beta": ("r1", "Restore the build."),
+        "alpha": ("r2", "Restore the build.\nRestore the build again."),
+    }
+
+    first = module.retrieve("restore build")
+    second = module.retrieve("restore build")
+
+    assert first == second
+    assert first == [
+        {"rank": 1, "document_id": "alpha", "revision": "r2", "start": 0, "end": 18},
+        {"rank": 2, "document_id": "alpha", "revision": "r2", "start": 19, "end": 43},
+        {"rank": 3, "document_id": "beta", "revision": "r1", "start": 0, "end": 18},
+    ]
+    assert [row["rank"] for row in first] == [1, 2, 3]
