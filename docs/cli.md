@@ -31,6 +31,61 @@ their evidence. The demo intentionally returns 1.
 | 3 | Dataset ID, dataset version, source manifest, document identity or revision conflict |
 | 4 | Unexpected comparison or reporting failure |
 
+## Troubleshooting exit code 3
+
+Exit code 3 means the three files do not describe the same dataset and
+source revisions, so no comparison is attempted. The diagnostic on stderr
+names the file and line. Two cases cover most reports.
+
+### Dataset version drift
+
+The golden header says the dataset is `v1`, but the candidate was exported
+against `v2`:
+
+```jsonl
+{"kind":"golden","schema_version":"1","dataset_id":"demo","dataset_version":"v1","source_revisions":{"guide":"r1"}}
+{"kind":"candidate","schema_version":"1","dataset_id":"demo","dataset_version":"v2","source_revisions":{"guide":"r1"}}
+```
+
+```text
+candidate.jsonl:1: dataset_version differs from golden metadata
+```
+
+The same message appears for a differing `dataset_id` or
+`source_revisions` header. Line 1 in the diagnostic means the whole file
+was generated against a different dataset edition or source snapshot than
+the golden file.
+
+### Document revision mismatch
+
+Here the headers agree that `guide` is at revision `r1`, but a candidate
+result row claims revision `r2`:
+
+```jsonl
+{"kind":"candidate","schema_version":"1","dataset_id":"demo","dataset_version":"v1","source_revisions":{"guide":"r1"}}
+{"query_id":"q1","results":[{"rank":1,"document_id":"guide","revision":"r2","start":1,"end":4}]}
+```
+
+```text
+candidate.jsonl:2: 'guide' revision 'r2', expected 'r1'
+```
+
+A row naming a document absent from `source_revisions` instead reports
+`undeclared document`. A line number of 2 or more means one row disagrees
+with the revisions declared in its own file header, which is how you tell
+this case apart from the header drift above.
+
+### Regenerating compatible inputs
+
+Re-export the golden, baseline and candidate files from the same dataset
+snapshot and the same source revisions, then rerun the comparison. If the
+source really moved to a new revision, regenerate every file against that
+revision: rerun retrieval and recompute the evidence offsets in the exact
+new text. Do not just edit `dataset_version` or a row's `revision` string
+to match. Relabelling keeps offsets that were annotated against different
+text, so the comparison would silently score spans from the wrong
+document version.
+
 ## Reports
 
 Terminal and GitHub Markdown reports include aggregate metrics, per-query
