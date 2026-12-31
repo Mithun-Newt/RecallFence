@@ -165,3 +165,23 @@ def test_untrusted_identifiers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert terminal.exit_code == 1 and "\x1b" not in terminal.stdout
     raw = runner.invoke(cli.app, [*args(tmp_path), "--format", "json"])
     assert value in json.loads(raw.stdout)["regressions"]
+
+
+def test_json_report_ignores_candidate_row_order(tmp_path: Path) -> None:
+    header, *rows = (root / "candidate.jsonl").read_text(encoding="utf-8").splitlines()
+    results = []
+    for name, candidate_rows in (("original", rows), ("reordered", rows[::-1])):
+        folder = tmp_path / name
+        folder.mkdir()
+        for fixture in ("golden.jsonl", "baseline.jsonl"):
+            (folder / fixture).write_text(
+                (root / fixture).read_text(encoding="utf-8"), encoding="utf-8"
+            )
+        (folder / "candidate.jsonl").write_text(
+            "\n".join([header, *candidate_rows]) + "\n", encoding="utf-8"
+        )
+        results.append(runner.invoke(cli.app, [*args(folder), "--format", "json"]))
+    original, reordered = results
+    assert original.exit_code == reordered.exit_code
+    assert original.stderr == reordered.stderr == ""
+    assert original.stdout.encode() == reordered.stdout.encode()
