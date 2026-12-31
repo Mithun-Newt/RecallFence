@@ -1,3 +1,5 @@
+import unicodedata
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -55,3 +57,22 @@ def test_invalid_ranks(ranks: list[object]) -> None:
         RetrievalResults.model_validate(
             {"query_id": "q", "results": [{**SPAN, "rank": rank} for rank in ranks]}
         )
+
+
+def test_combining_accent_offsets() -> None:
+    precomposed = "Caf\u00e9!"
+    decomposed = "Cafe\u0301!"
+    assert precomposed != decomposed
+    assert len(precomposed) == 5
+    assert len(decomposed) == 6
+    assert precomposed[3:4] == "\u00e9"
+    assert precomposed[4:5] == "!"
+    assert decomposed[3:5] == "e\u0301"
+    assert decomposed[5:6] == "!"
+
+    # Normalizing after annotation invalidates the decomposed offsets:
+    # the accent span now also takes the "!", and the "!" span is empty.
+    normalized = unicodedata.normalize("NFC", decomposed)
+    assert normalized == precomposed
+    assert normalized[3:5] == "\u00e9!"
+    assert normalized[5:6] == ""

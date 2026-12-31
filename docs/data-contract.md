@@ -71,6 +71,17 @@ revision. For `A🌍é中BCD`, Python's `source[1:4]` gives `🌍é中`. The emo
 occupies one position. A combining mark counts separately. Convert byte or
 UTF-16 offsets before exporting. Preserve original line endings.
 
+Visually identical text can still have different offsets. In the precomposed
+form `"Caf\u00e9!"` the `\u00e9` is one code point, so the accent is
+`[3, 4)` and `"Caf\u00e9!"[3:4]` is `"\u00e9"`; the `!` is `[4, 5)`. In the
+decomposed form `"Cafe\u0301!"` the accent is `e` plus a combining acute
+accent, two code points, so it is `[3, 5)` and `"Cafe\u0301!"[3:5]` is
+`"e\u0301"`; the `!` moves to `[5, 6)`. Both strings look like `Café!`, but
+their lengths are 5 and 6. Annotate the exact form stored in the source
+revision. Normalizing the text after annotating it changes the length, so
+the old offsets then slice different characters: after NFC normalization the
+decomposed `[3, 5)` span gives `"\u00e9!"` instead of the accent alone.
+
 **The caller supplies all offsets and revision metadata.** RecallFence checks
 interval structure and agreement between declarations. It has no source
 documents and cannot verify document content, length, revision authenticity
