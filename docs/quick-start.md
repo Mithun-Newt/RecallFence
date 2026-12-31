@@ -60,4 +60,5 @@ Expect PASS, exit 0, recall 1.0 and MRR 1.0 for both runs. To inspect the
 output in automation add `--format json --output report.json`. When switching
 to your data, use the [contract](data-contract.md) and [integration
 guide](integration.md). Exit 2 indicates invalid data or arguments, 3
-indicates a dataset or source conflict, and 4 indicates an internal failure.
+indicates a [dataset or source conflict](cli.md#troubleshooting-exit-code-3),
+and 4 indicates an internal failure.
