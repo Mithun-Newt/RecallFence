@@ -1,0 +1,8 @@
+{
+  "source_revisions": {
+    "manual": "sha256:5a7d5da63c360f56d4817ba8601a4d7b024d3c4680a527b50827e70dccd5a783"
+  },
+  "trace_to_query": {
+    "lost-01": "rollback"
+  }
+}
