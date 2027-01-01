@@ -1,9 +1,11 @@
 import hashlib
 import json
+import runpy
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from typer.testing import CliRunner
@@ -259,14 +261,22 @@ def audit_rows(files: Path, inline: bool, count: int) -> list[dict[str, object]]
 def test_audit_invalid_rows_and_duplicate_ids(files: Path) -> None:
     path = files / "cases.jsonl"
     row = path.read_bytes().strip()
-    nested = b'{"data":' + b"[" * 2000 + b"]" * 2000 + b"}"
-    path.write_bytes(b"\n".join([row, b"{", row, nested, row.replace(b'"rollback"', b'"later"')]))
+    path.write_bytes(b"\n".join([row, b"{", row, b"{}", row.replace(b'"rollback"', b'"later"')]))
     entries = audit_rows(files, False, 5)
     assert [e["line"] for e in entries] == [1, 2, 3, 4, 5]
     assert entries[0]["reason"] == entries[2]["reason"] == "duplicate case ID"
     assert entries[1]["status"] == "unsupported" and entries[1]["reason"]
-    assert entries[3]["reason"] == "JSON nesting too deep"
-    assert entries[4]["status"] == "supported"
+    assert entries[3]["status"] == "unsupported" and entries[3]["reason"] == "expected nonblank id"
+    assert entries[4]["status"] == "supported" and entries[4]["query_id"] == "later"
+
+
+def test_parse_translates_recursion_error() -> None:
+    parse = runpy.run_path(str(ROOT / "adapter.py"))["parse"]
+    error = RecursionError()
+    with patch.object(json, "loads", side_effect=error):
+        with pytest.raises(ValueError, match="^JSON nesting too deep$") as exc:
+            parse(b"{}")
+    assert exc.value.__cause__ is error
 
 
 def test_audit_each_case(files: Path) -> None:
