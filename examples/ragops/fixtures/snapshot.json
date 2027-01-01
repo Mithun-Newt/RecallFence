@@ -1,0 +1,7 @@
+{
+  "dataset_id": "synthetic-rollback",
+  "dataset_version": "1",
+  "documents": {
+    "manual": "Rollback requires admin approval. Archive approval logs."
+  }
+}
